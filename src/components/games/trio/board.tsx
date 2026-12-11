@@ -64,12 +64,12 @@ function PlayingCardFace({
   const theme = CARD_INK[number] || CARD_INK[1];
   const dims =
     size === "lg"
-      ? "w-24 h-36 sm:w-28 sm:h-40"
+      ? "w-20 h-32 sm:w-24 sm:h-40"
       : size === "sm"
-      ? "w-12 h-18"
-      : "w-16 h-24 sm:w-20 sm:h-28";
+      ? "w-12 h-18 sm:w-14 sm:h-22"
+      : "w-16 h-24 sm:w-20 sm:h-32";
   const numSize =
-    size === "lg" ? "text-5xl" : size === "sm" ? "text-lg" : "text-3xl sm:text-4xl";
+    size === "lg" ? "text-5xl" : size === "sm" ? "text-base" : "text-4xl sm:text-5xl";
   const partner = spicy ? spicyPartner(number) : null;
 
   return (
@@ -393,13 +393,13 @@ export function TrioBoard({
 
         {/* Grade do centro */}
         {gameState.centerCards.length > 0 && (
-          <div className="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-10 gap-2.5 sm:gap-3 justify-items-center">
+          <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-12 gap-2 sm:gap-3 justify-items-center">
             {gameState.centerCards.map((card) => {
               if (card.isCollected) {
                 return (
                   <div
                     key={card.id}
-                    className="w-16 h-24 sm:w-20 sm:h-28 rounded-2xl border-2 border-dashed border-white/15 opacity-30"
+                    className="w-20 h-28 sm:w-24 sm:h-36 rounded-2xl border-2 border-dashed border-white/15 opacity-30"
                   />
                 );
               }
@@ -409,6 +409,7 @@ export function TrioBoard({
                   <PlayingCardFace
                     key={card.id}
                     number={card.number}
+                    size="md"
                     spicy={isSpicy}
                     label="Centro"
                   />
@@ -418,6 +419,7 @@ export function TrioBoard({
               return (
                 <PlayingCardBack
                   key={card.id}
+                  size="md"
                   interactive
                   disabled={isGameOver || isBusted}
                   onClick={() => onRevealCenter(card.id)}
@@ -488,18 +490,18 @@ export function TrioBoard({
                   )}
                 </div>
 
-                <div className="flex items-end gap-1.5 overflow-x-auto py-1 min-h-[72px]">
+                <div className="flex items-end gap-2 py-1 min-h-[96px]">
                   {isMe && myCards.length > 0
                     ? myCards.map((card, idx) => {
                         const isExtreme = idx === 0 || idx === myCards.length - 1;
                         return (
                           <div
                             key={card.id}
-                            className={isExtreme ? "scale-105" : "opacity-80"}
+                            className={isExtreme ? "scale-110" : "scale-100"}
                           >
                             <PlayingCardFace
                               number={card.number}
-                              size="sm"
+                              size="md"
                               spicy={isSpicy}
                               label={idx === 0 ? "Mín" : idx === myCards.length - 1 ? "Máx" : undefined}
                             />
@@ -513,7 +515,7 @@ export function TrioBoard({
                           return (
                             <PlayingCardBack
                               key={`${p.id}-edge-${idx}`}
-                              size="sm"
+                              size="md"
                               interactive
                               disabled={isGameOver || isBusted}
                               onClick={() =>
@@ -526,7 +528,7 @@ export function TrioBoard({
                         return (
                           <PlayingCardBack
                             key={`${p.id}-mid-${idx}`}
-                            size="sm"
+                            size="md"
                             disabled
                           />
                         );
