@@ -4,7 +4,22 @@ Todas as alterações relevantes do projeto serão registradas neste arquivo, se
 
 ---
 
-## [0.9.1] — 2026-12-11
+## [0.10.0] — 2026-12-11
+### Adicionado
+- **Implementação Completa do TRIO (Kaya Miyano / PaperGames):**
+  - Baralho canônico de 30 cartas (2 jogadores, 1-10) ou 36 cartas (3-6 jogadores, 1-12).
+  - Distribuição proporcional de cartas entre mãos e centro conforme número de jogadores.
+  - Mãos ordenadas secretamente em ordem crescente (regra oficial).
+  - Mecânica de revelação: Centro da mesa OU menor/maior carta de qualquer mão.
+  - Regra estrita de mismatch: virar números diferentes encerra o turno imediatamente.
+  - **Modo Simples:** Vitória com 3 trios quaisquer ou com o trio do número 7.
+  - **Modo Picante:** Vitória com 2 trios conectados (1↔8, 2↔5, 3↔10, 4↔11, 6↔12) ou com o trio do número 7.
+  - Cortina de Privacidade para Pass & Play: oculta a tela entre trocas de jogadores.
+  - Cartas com estética de baralho sofisticada (verso roxo com textura, frente com gradiente suave e número em destaque).
+  - Suíte de testes unitários Vitest (`tests/games/trio.test.ts`).
+  - Interface na arena com selector visual entre Modo Simples e Modo Picante.
+
+---
 ### Corrigido e Aprimorado
 - **Tesouro do Dragão (Ajustes de Regras e Fidelidade ao Manual):**
   - **Anel:** Requisito ajustado para apenas 1 carta por conjunto.

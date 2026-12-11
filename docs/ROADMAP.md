@@ -73,7 +73,7 @@
 2. [x] **Ultimate Tic Tac Toe** — *Concluído com direcionamento estrito, minitabuleiros iluminados e escolha livre.*
 3. [x] **Nhac Nhac** — *Concluído com engolimento de peças, bandejas de reserva e delay de revelação da linha oponente.*
 4. [x] **Tesouro do Dragão** — *Concluído com baralho de 48 cartas, cadeia de dragões, conjuntos da Opção A, término instantâneo com aranhas e empate compartilhado.*
-5. [ ] **Trio**
+5. [x] **TRIO** — *Concluído com baralho oficial, modos Simples/Picante, mismatch imediato, privacidade visual e cartas estilizadas.*
 6. [ ] **Rummikub**
 7. [ ] **Cowboys Acelerados no Espaço**
 8. [ ] **Entre Linhas**

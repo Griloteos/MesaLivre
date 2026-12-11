@@ -103,24 +103,20 @@ export class TrioDefinition
    * O turno só avança quando houver falha (busted) ou quando completar um trio!
    */
   public shouldAdvanceTurn(
-    state: TrioState,
-    action: TrioAction
+    _state: TrioState,
+    action: TrioAction,
+    nextState: TrioState
   ): boolean {
     if (action.type === "DISMISS_MISMATCH") {
       return true;
     }
 
-    // Se acabou de virar uma carta e deu bust: não avança imediatamente, espera o timer/dismiss
-    if (state.turnStatus === "busted") {
-      return false;
-    }
-
-    // Se completou o trio: passa para o próximo jogador
-    if (state.turnStatus === "trio_success") {
+    // Completou um trio: passa a vez
+    if (nextState.turnStatus === "trio_success") {
       return true;
     }
 
-    // Se continua no mesmo turno jogando (virou 1ª ou 2ª carta com sucesso)
+    // Bust ou cartas em andamento: mantém o mesmo jogador
     return false;
   }
 

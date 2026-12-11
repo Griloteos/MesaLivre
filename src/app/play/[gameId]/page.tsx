@@ -14,6 +14,7 @@ import { Connect4Board } from "@/components/games/connect-4/board";
 import { UltimateTicTacToeBoard } from "@/components/games/ultimate-tic-tac-toe/board";
 import { NhacNhacBoard } from "@/components/games/nhac-nhac/board";
 import { TesouroDoDragaoBoard } from "@/components/games/tesouro-do-dragao/board";
+import { TrioBoard } from "@/components/games/trio/board";
 import { TurnHeader } from "@/components/games/common/turn-header";
 import { GameOverModal } from "@/components/games/common/game-over-modal";
 import { RoomLobby } from "@/components/lobby/room-lobby";
@@ -56,6 +57,7 @@ export default function GamePage() {
   const [extraPlayers, setExtraPlayers] = React.useState<
     { name: string; avatarId: string }[]
   >([]);
+  const [trioMode, setTrioMode] = React.useState<"simple" | "spicy">("simple");
   const [roomCode, setRoomCode] = React.useState("");
   const [inputJoinCode, setInputJoinCode] = React.useState("");
   const [copiedCode, setCopiedCode] = React.useState(false);
@@ -115,7 +117,12 @@ export default function GamePage() {
         seatOrder: idx,
       }));
 
-      const manager = new GameSessionManager(definition, players);
+      const options =
+        gameId === "trio"
+          ? { mode: trioMode }
+          : undefined;
+
+      const manager = new GameSessionManager(definition, players, undefined, options);
       const localTransport = new LocalTransport(manager);
       localTransport.connect();
 
@@ -127,7 +134,7 @@ export default function GamePage() {
       setTransport(localTransport);
       setIsPlaying(true);
     },
-    [definition, nickname, avatarId, player2Name, player2Avatar, extraPlayers]
+    [definition, nickname, avatarId, player2Name, player2Avatar, extraPlayers, gameId, trioMode]
   );
 
   const handleStartGame = () => {
@@ -262,6 +269,33 @@ export default function GamePage() {
     });
   };
 
+  const handleTrioRevealCenter = async (cardId: string) => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "REVEAL_CENTER",
+      cardId,
+    });
+  };
+
+  const handleTrioRevealHandExtreme = async (
+    targetPlayerId: string,
+    extreme: "min" | "max"
+  ) => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "REVEAL_HAND_EXTREME",
+      targetPlayerId,
+      extreme,
+    });
+  };
+
+  const handleTrioDismissMismatch = async () => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "DISMISS_MISMATCH",
+    });
+  };
+
   const handleRestart = () => {
     if (!sessionState) return;
     const playerList = sessionState.players.map((p) => ({
@@ -341,6 +375,18 @@ export default function GamePage() {
               onRevealCard={handleTreasureReveal}
               onCollectAndPass={handleTreasureCollectAndPass}
               onDismissBust={handleTreasureDismissBust}
+            />
+          )}
+
+          {game.id === "trio" && (
+            <TrioBoard
+              gameState={sessionState.gameState}
+              players={sessionState.players}
+              currentTurnPlayerId={sessionState.currentTurnPlayerId}
+              isGameOver={isGameOver}
+              onRevealCenter={handleTrioRevealCenter}
+              onRevealHandExtreme={handleTrioRevealHandExtreme}
+              onDismissMismatch={handleTrioDismissMismatch}
             />
           )}
         </div>
@@ -449,6 +495,29 @@ export default function GamePage() {
                     </p>
                     <p>
                       <strong>Fim de Jogo:</strong> Quando restarem apenas as aranhas na mesa, a partida encerra imediatamente e os pontos são somados! Em caso de empate, a vitória é compartilhada!
+                    </p>
+                  </>
+                )}
+
+                {game.id === "trio" && (
+                  <>
+                    <p>
+                      <strong>Objetivo:</strong> Formar trios de 3 cartas com o mesmo número.
+                    </p>
+                    <p>
+                      <strong>Regra de Coincidência:</strong> Todas as cartas reveladas no turno precisam ter o <strong>mesmo número</strong>. Se você virar um 2 e depois um 4, a jogada <strong>encerra imediatamente</strong>!
+                    </p>
+                    <p>
+                      <strong>Ações:</strong> Virar uma carta do centro, ou pedir a <strong>menor</strong> ou a <strong>maior</strong> carta da mão de qualquer jogador.
+                    </p>
+                    <p>
+                      <strong>Modo Simples:</strong> Vence com 3 trios quaisquer ou com o trio do número 7.
+                    </p>
+                    <p>
+                      <strong>Modo Picante:</strong> Vence com 2 trios conectados (ex: 2↔5) ou com o trio do número 7.
+                    </p>
+                    <p>
+                      <strong>Privacidade:</strong> No mesmo aparelho, a Cortina de Privacidade protege a mão secreta de cada jogador.
                     </p>
                   </>
                 )}
@@ -591,6 +660,59 @@ export default function GamePage() {
         <h2 className="text-lg font-black text-[#1C1917] dark:text-[#F8FAFC] tracking-tight">
           2. Participantes da Partida:
         </h2>
+
+        {/* Selector for TRIO Mode */}
+        {game.id === "trio" && (
+          <div className="p-4 rounded-2xl bg-violet-50/50 dark:bg-violet-950/20 border-2 border-violet-300 dark:border-violet-800 space-y-3">
+            <h3 className="text-sm font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">
+              Escolha o modo de jogo TRIO:
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setTrioMode("simple")}
+                className={`btn-tactile py-3 px-4 rounded-xl border-2 text-left transition-all ${
+                  trioMode === "simple"
+                    ? "bg-violet-600 text-white border-violet-800 ring-2 ring-violet-500/30"
+                    : "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-300 dark:border-neutral-700"
+                }`}
+              >
+                <div className="flex flex-col">
+                  <span className="font-black text-sm">🎮 Modo Simples</span>
+                  <span className="text-[11px] opacity-80">
+                    3 trios quaisquer ou trio do número 7
+                  </span>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTrioMode("spicy")}
+                className={`btn-tactile py-3 px-4 rounded-xl border-2 text-left transition-all ${
+                  trioMode === "spicy"
+                    ? "bg-orange-600 text-white border-orange-800 ring-2 ring-orange-500/30"
+                    : "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-300 dark:border-neutral-700"
+                }`}
+              >
+                <div className="flex flex-col">
+                  <span className="font-black text-sm flex items-center gap-1.5">
+                    🌶️ Modo Picante
+                    <span className="text-[9px] bg-orange-200 text-orange-800 px-1.5 py-0.5 rounded-full font-bold">
+                      TOP
+                    </span>
+                  </span>
+                  <span className="text-[11px] opacity-80">
+                    2 trios conectados (ex: 2↔5) ou trio do 7
+                  </span>
+                </div>
+              </button>
+            </div>
+            <p className="text-xs text-center text-violet-600 dark:text-violet-400 font-semibold">
+              {trioMode === "simple"
+                ? "✅ Acessível para iniciantes e famílias."
+                : "🔥 Mais tático! Combine trios conectados estrategicamente!"}
+            </p>
+          </div>
+        )}
 
         {selectedMode === "local_pass" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
