@@ -97,7 +97,7 @@ export const GAMES_CATALOG: GameMetadata[] = [
     durationMin: 30,
     age: "8+ anos",
     difficulty: "Médio",
-    status: "in_development",
+    status: "available",
     themeColor: "#EA580C",
     accentGradient: "from-orange-500 to-amber-600",
     iconEmoji: "🎲",

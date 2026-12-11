@@ -15,6 +15,7 @@ import { UltimateTicTacToeBoard } from "@/components/games/ultimate-tic-tac-toe/
 import { NhacNhacBoard } from "@/components/games/nhac-nhac/board";
 import { TesouroDoDragaoBoard } from "@/components/games/tesouro-do-dragao/board";
 import { TrioBoard } from "@/components/games/trio/board";
+import { RummikubBoard } from "@/components/games/rummikub/board";
 import { TurnHeader } from "@/components/games/common/turn-header";
 import { GameOverModal } from "@/components/games/common/game-over-modal";
 import { RoomLobby } from "@/components/lobby/room-lobby";
@@ -296,6 +297,56 @@ export default function GamePage() {
     });
   };
 
+  const handleRummikubDraw = async () => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "DRAW_FROM_RESERVE",
+    });
+  };
+
+  const handleRummikubTake = async (pieceId: string, groupId: string) => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "TAKE_FROM_TABLE",
+      pieceId,
+      groupId,
+    });
+  };
+
+  const handleRummikubPlay = async (pieceIds: string[], tablePosition?: { groupId: string; index: number }) => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    const action: RummikubPlayAction = {
+      type: "PLAY_PIECES",
+      pieceIds,
+    };
+    if (tablePosition) {
+      action.tablePosition = tablePosition;
+    }
+    await transport.sendAction(action);
+  };
+
+  const handleRummikubPass = async () => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "PASS_TURN",
+    });
+  };
+
+  const handleRummikubSplit = async (groupId: string, splitIndex: number) => {
+    if (!transport || !sessionState || sessionState.status !== "active") return;
+    await transport.sendAction({
+      type: "SPLIT_TABLE",
+      groupId,
+      splitIndex,
+    });
+  };
+
+  type RummikubPlayAction = {
+    type: "PLAY_PIECES";
+    pieceIds: string[];
+    tablePosition?: { groupId: string; index: number };
+  };
+
   const handleRestart = () => {
     if (!sessionState) return;
     const playerList = sessionState.players.map((p) => ({
@@ -387,6 +438,20 @@ export default function GamePage() {
               onRevealCenter={handleTrioRevealCenter}
               onRevealHandExtreme={handleTrioRevealHandExtreme}
               onDismissMismatch={handleTrioDismissMismatch}
+            />
+          )}
+
+          {game.id === "rummikub" && (
+            <RummikubBoard
+              gameState={sessionState.gameState}
+              players={sessionState.players}
+              currentTurnPlayerId={sessionState.currentTurnPlayerId}
+              isGameOver={isGameOver}
+              onDrawFromReserve={handleRummikubDraw}
+              onTakeFromTable={handleRummikubTake}
+              onPlayPieces={handleRummikubPlay}
+              onPassTurn={handleRummikubPass}
+              onSplitTable={handleRummikubSplit}
             />
           )}
         </div>
