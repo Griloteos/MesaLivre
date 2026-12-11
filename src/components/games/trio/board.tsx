@@ -64,12 +64,12 @@ function PlayingCardFace({
   const theme = CARD_INK[number] || CARD_INK[1];
   const dims =
     size === "lg"
-      ? "w-20 h-32 sm:w-24 sm:h-40"
+      ? "w-18 h-28 sm:w-22 sm:h-36"
       : size === "sm"
-      ? "w-12 h-18 sm:w-14 sm:h-22"
-      : "w-16 h-24 sm:w-20 sm:h-32";
+      ? "w-10 h-16 sm:w-12 sm:h-18"
+      : "w-14 h-22 sm:w-16 sm:h-24";
   const numSize =
-    size === "lg" ? "text-5xl" : size === "sm" ? "text-base" : "text-4xl sm:text-5xl";
+    size === "lg" ? "text-3xl" : size === "sm" ? "text-sm" : "text-xl sm:text-2xl";
   const partner = spicy ? spicyPartner(number) : null;
 
   return (
@@ -371,17 +371,17 @@ export function TrioBoard({
           <div className="text-[11px] font-black uppercase tracking-wider text-violet-200/80 mb-3">
             Reveladas neste turno ({gameState.revealedInTurn.length}/3)
           </div>
-          <div className="flex items-center gap-3 min-h-[112px] overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-2 min-h-[112px]">
             {gameState.revealedInTurn.length === 0 ? (
               <span className="text-xs text-violet-200/50 italic">
                 Nenhuma carta revelada ainda.
               </span>
             ) : (
               gameState.revealedInTurn.map((card, idx) => (
-                <div key={`${card.id}-${idx}`} className="animate-fade-in shrink-0">
+                <div key={`${card.id}-${idx}`} className="animate-fade-in">
                   <PlayingCardFace
                     number={card.number}
-                    size="lg"
+                    size="md"
                     spicy={isSpicy}
                     label={card.from === "center" ? "Centro" : card.handPosition === "min" ? "Menor" : "Maior"}
                   />
@@ -490,18 +490,18 @@ export function TrioBoard({
                   )}
                 </div>
 
-                <div className="flex items-end gap-2 py-1 min-h-[96px]">
+                <div className="flex flex-wrap gap-1.5 py-1 min-h-[64px]">
                   {isMe && myCards.length > 0
                     ? myCards.map((card, idx) => {
                         const isExtreme = idx === 0 || idx === myCards.length - 1;
                         return (
                           <div
                             key={card.id}
-                            className={isExtreme ? "scale-110" : "scale-100"}
+                            className={isExtreme ? "scale-105" : "scale-100"}
                           >
                             <PlayingCardFace
                               number={card.number}
-                              size="md"
+                              size="sm"
                               spicy={isSpicy}
                               label={idx === 0 ? "Mín" : idx === myCards.length - 1 ? "Máx" : undefined}
                             />
@@ -515,7 +515,7 @@ export function TrioBoard({
                           return (
                             <PlayingCardBack
                               key={`${p.id}-edge-${idx}`}
-                              size="md"
+                              size="sm"
                               interactive
                               disabled={isGameOver || isBusted}
                               onClick={() =>
@@ -528,7 +528,7 @@ export function TrioBoard({
                         return (
                           <PlayingCardBack
                             key={`${p.id}-mid-${idx}`}
-                            size="md"
+                            size="sm"
                             disabled
                           />
                         );
